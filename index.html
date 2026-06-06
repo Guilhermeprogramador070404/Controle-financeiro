@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FinanceFlow — Login</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90'%3E💰%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/auth.css"/>
+</head>
+<body>
+
+  <canvas id="bgCanvas"></canvas>
+
+  <div class="auth-wrapper">
+    <div class="brand-panel">
+      <div class="brand-logo">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+          <rect width="40" height="40" rx="12" fill="#C8FF00"/>
+          <path d="M10 28 L20 12 L30 22 L24 22 L24 28" stroke="#0A0A0A" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+          <circle cx="20" cy="12" r="2.5" fill="#0A0A0A"/>
+        </svg>
+        <span>FinanceFlow</span>
+      </div>
+      <div class="brand-content">
+        <h1>Controle seu<br/><em>dinheiro</em><br/>com clareza.</h1>
+        <p>Acompanhe receitas, despesas e metas financeiras num só lugar. Simples, visual e seguro.</p>
+      </div>
+      <div class="brand-stats">
+        <div class="stat"><span class="stat-num">12k+</span><span class="stat-label">Usuários</span></div>
+        <div class="stat"><span class="stat-num">R$2M+</span><span class="stat-label">Gerenciados</span></div>
+        <div class="stat"><span class="stat-num">99%</span><span class="stat-label">Segurança</span></div>
+      </div>
+    </div>
+
+    <div class="form-panel">
+      <div class="form-container">
+        <div class="auth-tabs">
+          <button class="tab active" id="tab-login" onclick="switchTab('login')">Entrar</button>
+          <button class="tab" id="tab-register" onclick="switchTab('register')">Criar conta</button>
+        </div>
+
+        <form id="form-login" class="auth-form" onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label>E-mail</label>
+            <div class="input-wrapper">
+              <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+              <input type="email" id="login-email" placeholder="seu@email.com" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Senha</label>
+            <div class="input-wrapper">
+              <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <input type="password" id="login-password" placeholder="••••••••" required />
+              <button type="button" class="toggle-pw" onclick="togglePassword('login-password', this)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+          <div id="login-error" class="error-msg hidden"></div>
+          <button type="submit" class="btn-primary">
+            <span>Entrar na conta</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </button>
+          <p class="form-hint">Não tem conta? <a href="#" onclick="switchTab('register')">Crie uma grátis</a></p>
+        </form>
+
+        <form id="form-register" class="auth-form hidden" onsubmit="handleRegister(event)">
+          <div class="form-group">
+            <label>Nome completo</label>
+            <div class="input-wrapper">
+              <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+              <input type="text" id="reg-name" placeholder="Seu nome" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>E-mail</label>
+            <div class="input-wrapper">
+              <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+              <input type="email" id="reg-email" placeholder="seu@email.com" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Senha</label>
+            <div class="input-wrapper">
+              <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <input type="password" id="reg-password" placeholder="Mínimo 6 caracteres" required minlength="6" />
+              <button type="button" class="toggle-pw" onclick="togglePassword('reg-password', this)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+            <div class="password-strength">
+              <div class="strength-bar"><div id="strength-fill"></div></div>
+              <span id="strength-text"></span>
+            </div>
+          </div>
+          <div id="reg-error" class="error-msg hidden"></div>
+          <button type="submit" class="btn-primary">
+            <span>Criar minha conta</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </button>
+          <p class="form-hint">Já tem conta? <a href="#" onclick="switchTab('login')">Faça login</a></p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/auth.js"></script>
+</body>
+</html>

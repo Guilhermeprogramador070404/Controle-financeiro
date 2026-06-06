@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FinanceFlow — Dashboard</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90'%3E💰%3C/text%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/dashboard.css"/>
+</head>
+<body>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="brand-logo">
+        <svg width="32" height="32" viewBox="0 0 40 40" fill="none">
+          <rect width="40" height="40" rx="10" fill="#C8FF00"/>
+          <path d="M10 28 L20 12 L30 22 L24 22 L24 28" stroke="#0A0A0A" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+          <circle cx="20" cy="12" r="2.5" fill="#0A0A0A"/>
+        </svg>
+        <span>FinanceFlow</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-page="dashboard">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span>Visão Geral</span>
+      </a>
+      <a href="#" class="nav-item" data-page="transactions">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+        <span>Transações</span>
+      </a>
+      <a href="#" class="nav-item" data-page="categories">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2v10l6 3"/></svg>
+        <span>Categorias</span>
+      </a>
+      <a href="#" class="nav-item" data-page="budget">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        <span>Orçamento</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="user-avatar" id="userAvatar">U</div>
+        <div class="user-info">
+          <span class="user-name" id="sidebarUserName">Usuário</span>
+          <span class="user-email" id="sidebarUserEmail">email@email.com</span>
+        </div>
+      </div>
+      <button class="logout-btn" onclick="logout()" title="Sair">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" onclick="toggleSidebar()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div>
+          <h2 class="page-title" id="pageTitle">Visão Geral</h2>
+          <p class="page-subtitle">Bem-vindo de volta, <strong id="topbarName">—</strong></p>
+        </div>
+      </div>
+      <button class="btn-add" onclick="openModal('add')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Nova Transação
+      </button>
+    </header>
+
+    <div class="pages-wrapper">
+
+      <!-- DASHBOARD -->
+      <section id="page-dashboard" class="page active">
+        <div class="summary-grid">
+          <div class="summary-card income">
+            <div class="card-label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12l7-7 7 7"/></svg>Receitas</div>
+            <div class="card-value" id="totalIncome">R$ 0,00</div>
+            <div class="card-sub" id="incomeCount">0 transações</div>
+          </div>
+          <div class="summary-card expense">
+            <div class="card-label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 19V5M5 12l7 7 7-7"/></svg>Despesas</div>
+            <div class="card-value" id="totalExpense">R$ 0,00</div>
+            <div class="card-sub" id="expenseCount">0 transações</div>
+          </div>
+          <div class="summary-card balance">
+            <div class="card-label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Saldo Atual</div>
+            <div class="card-value" id="totalBalance">R$ 0,00</div>
+            <div class="card-sub">Este mês</div>
+          </div>
+          <div class="summary-card savings">
+            <div class="card-label"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5a6 6 0 1 0-12 0c0 1.79 1.51 3.54 3 5"/><path d="M13 21v-5l-4-3h6l-4 3v5"/><path d="M17 21h-8"/></svg>Taxa de Poupança</div>
+            <div class="card-value" id="savingsRate">0%</div>
+            <div class="card-sub">das receitas guardadas</div>
+          </div>
+        </div>
+        <div class="charts-row">
+          <div class="chart-card big">
+            <div class="chart-header">
+              <h3>Fluxo Mensal</h3>
+              <div class="chart-legend">
+                <span class="legend-item income-dot">Receitas</span>
+                <span class="legend-item expense-dot">Despesas</span>
+              </div>
+            </div>
+            <div style="position:relative; height:180px; width:100%;">
+            <canvas id="monthlyChart"></canvas>
+            </div>
+           </div>
+          <div class="chart-card small">
+            <div class="chart-header"><h3>Por Categoria</h3></div>
+            <div style="position:relative; height:160px; width:100%;">
+            <canvas id="categoryChart"></canvas>
+            </div>
+           <div id="categoryLegend" class="category-legend"></div>
+          </div>
+        </div>
+        <div class="section-card">
+          <div class="section-header">
+            <h3>Transações Recentes</h3>
+            <a href="#" class="see-all" onclick="navigate('transactions')">Ver todas →</a>
+          </div>
+          <div id="recentList" class="transaction-list">
+            <div class="empty-state"><span>💸</span><p>Sem transações ainda. Adicione a primeira!</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TRANSACTIONS -->
+      <section id="page-transactions" class="page">
+        <div class="section-card">
+          <div class="section-header">
+            <h3>Todas as Transações</h3>
+            <div class="filters">
+              <select id="filterType" onchange="renderTransactions()">
+                <option value="">Todos</option>
+                <option value="income">Receitas</option>
+                <option value="expense">Despesas</option>
+              </select>
+              <select id="filterMonth" onchange="renderTransactions()">
+                <option value="">Todos os meses</option>
+              </select>
+            </div>
+          </div>
+          <div id="transactionList" class="transaction-list">
+            <div class="empty-state"><span>📋</span><p>Nenhuma transação encontrada.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CATEGORIES -->
+      <section id="page-categories" class="page">
+        <div class="categories-grid" id="categoriesGrid"></div>
+      </section>
+
+      <!-- BUDGET -->
+      <section id="page-budget" class="page">
+        <div class="section-card">
+          <div class="section-header"><h3>Definir Orçamento Mensal</h3></div>
+          <div class="budget-form">
+            <div class="form-group">
+              <label>Orçamento Total (R$)</label>
+              <input type="number" id="budgetInput" placeholder="Ex: 3000" min="0" step="100"/>
+            </div>
+            <button class="btn-save" onclick="saveBudget()">Salvar Orçamento</button>
+          </div>
+        </div>
+        <div class="section-card">
+          <div class="section-header"><h3>Uso por Categoria</h3></div>
+          <div id="budgetList" class="budget-list"></div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- MODAL -->
+  <div class="modal-overlay" id="modalOverlay" onclick="closeModal()"></div>
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <h3 id="modalTitle">Nova Transação</h3>
+      <button class="modal-close" onclick="closeModal()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editingId"/>
+      <div class="type-toggle">
+        <button class="type-btn" id="typeIncome" onclick="setType('income')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+          Receita
+        </button>
+        <button class="type-btn" id="typeExpense" onclick="setType('expense')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+          Despesa
+        </button>
+      </div>
+      <div class="form-group">
+        <label>Descrição</label>
+        <input type="text" id="txDesc" placeholder="Ex: Almoço, Salário..."/>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Valor (R$)</label>
+          <input type="number" id="txAmount" placeholder="0,00" min="0.01" step="0.01"/>
+        </div>
+        <div class="form-group">
+          <label>Data</label>
+          <input type="date" id="txDate"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Categoria</label>
+        <select id="txCategory"></select>
+      </div>
+      <div class="form-group">
+        <label>Observação (opcional)</label>
+        <textarea id="txNote" placeholder="Alguma anotação..." rows="2"></textarea>
+      </div>
+      <button class="btn-primary-modal" onclick="saveTransaction()">Salvar Transação</button>
+    </div>
+  </div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="../js/dashboard.js"></script>
+</body>
+</html>
