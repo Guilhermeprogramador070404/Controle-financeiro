@@ -423,43 +423,107 @@ function renderCategories() {
 /* ===== BUDGET PAGE ===== */
 function renderBudget() {
   const user   = getCurrentUser();
-  const budget = user.budget || { total: 3000 };
-  document.getElementById('budgetInput').value = budget.total || '';
+  const budget = user.budget || {};
 
+  // Monta os inputs por categoria
+  const inputList = document.getElementById('budgetInputList');
+  const cats = user.categories.filter(c => !['salary', 'freelance'].includes(c.id));
+
+  inputList.innerHTML = cats.map(cat => {
+    const val = budget[cat.id] || '';
+    return `
+      <div class="budget-input-row">
+        <div class="cat-info">
+          <span>${cat.icon}</span>
+          <span style="color:${cat.color}">${cat.name}</span>
+        </div>
+        <input
+          type="number"
+          id="bgt-${cat.id}"
+          placeholder="R$ 0,00"
+          min="0"
+          step="10"
+          value="${val}"
+          oninput="updateBudgetTotal()"
+        />
+        <span class="cat-total" id="bgt-spent-${cat.id}"></span>
+      </div>
+    `;
+  }).join('');
+
+  // Adiciona barra de total
+  inputList.innerHTML += `
+    <div class="budget-total-bar">
+      <span class="label">Total orçado:</span>
+      <span class="value" id="bgt-total-sum">R$ 0,00</span>
+    </div>
+  `;
+
+  updateBudgetTotal();
+
+  // Monta as barras de uso
   const txs   = user.transactions || [];
   const now   = new Date();
   const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
   const monthlyExpenses = txs.filter(t => t.type === 'expense' && t.date.startsWith(month));
 
-  document.getElementById('budgetList').innerHTML = user.categories
-    .filter(c => !['salary', 'freelance'].includes(c.id))
-    .map(cat => {
-      const spent = monthlyExpenses.filter(t => t.category === cat.id).reduce((a, t) => a + t.amount, 0);
-      const limit = budget[cat.id] || (budget.total / user.categories.length);
-      const pct   = Math.min(100, limit ? Math.round((spent / limit) * 100) : 0);
-      const color = pct > 90 ? 'var(--expense)' : pct > 65 ? '#FFB547' : cat.color;
-      return `
-        <div class="budget-item">
-          <div class="bi-header">
-            <div class="bi-label">${cat.icon} ${cat.name}</div>
-            <div class="bi-amounts">${fmt(spent)} <span style="color:var(--text-subtle)">/ ${fmt(limit)}</span></div>
-          </div>
-          <div class="bi-bar">
-            <div class="bi-fill" style="width:${pct}%;background:${color}"></div>
+  document.getElementById('budgetList').innerHTML = cats.map(cat => {
+    const spent = monthlyExpenses.filter(t => t.category === cat.id).reduce((a, t) => a + t.amount, 0);
+    const limit = budget[cat.id] || 0;
+    const pct   = limit > 0 ? Math.min(100, Math.round((spent / limit) * 100)) : 0;
+    const color = pct > 90 ? 'var(--expense)' : pct > 65 ? '#FFB547' : cat.color;
+
+    return `
+      <div class="budget-item">
+        <div class="bi-header">
+          <div class="bi-label">${cat.icon} <span style="color:${cat.color}">${cat.name}</span></div>
+          <div class="bi-amounts">
+            ${fmt(spent)}
+            <span style="color:var(--text-subtle)">/ ${limit > 0 ? fmt(limit) : 'sem limite'}</span>
+            ${limit > 0 ? `<span style="color:${color};margin-left:6px;font-size:.75rem">${pct}%</span>` : ''}
           </div>
         </div>
-      `;
-    }).join('');
+        <div class="bi-bar">
+          <div class="bi-fill" style="width:${pct}%;background:${color}"></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function updateBudgetTotal() {
+  const user = getCurrentUser();
+  const cats = user.categories.filter(c => !['salary', 'freelance'].includes(c.id));
+  let total = 0;
+  cats.forEach(cat => {
+    const input = document.getElementById(`bgt-${cat.id}`);
+    if (input) total += parseFloat(input.value) || 0;
+  });
+  const el = document.getElementById('bgt-total-sum');
+  if (el) el.textContent = fmt(total);
 }
 
 function saveBudget() {
-  const val = parseFloat(document.getElementById('budgetInput').value);
-  if (isNaN(val) || val <= 0) { alert('Digite um valor válido.'); return; }
-  updateUser({ budget: { ...(getCurrentUser().budget || {}), total: val } });
+  const user   = getCurrentUser();
+  const budget = { ...(user.budget || {}) };
+  const cats   = user.categories.filter(c => !['salary', 'freelance'].includes(c.id));
+
+  cats.forEach(cat => {
+    const input = document.getElementById(`bgt-${cat.id}`);
+    const val   = parseFloat(input?.value);
+    if (!isNaN(val) && val > 0) {
+      budget[cat.id] = val;
+    } else {
+      delete budget[cat.id];
+    }
+  });
+
+  updateUser({ budget });
   renderBudget();
+
   const btn = document.querySelector('.btn-save');
   btn.textContent = '✓ Salvo!';
-  setTimeout(() => btn.textContent = 'Salvar Orçamento', 1500);
+  setTimeout(() => btn.textContent = 'Salvar Orçamentos', 1500);
 }
 
 /* ===== HELPERS ===== */
