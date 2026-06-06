@@ -425,70 +425,90 @@ function renderBudget() {
   const user   = getCurrentUser();
   const budget = user.budget || {};
 
-  // Monta os inputs por categoria
-  const inputList = document.getElementById('budgetInputList');
   const cats = user.categories.filter(c => !['salary', 'freelance'].includes(c.id));
 
-  inputList.innerHTML = cats.map(cat => {
-    const val = budget[cat.id] || '';
-    return `
-      <div class="budget-input-row">
-        <div class="cat-info">
-          <span>${cat.icon}</span>
-          <span style="color:${cat.color}">${cat.name}</span>
+  // ===== INPUTS =====
+  const inputList = document.getElementById('budgetInputList');
+  if (inputList) {
+    inputList.innerHTML = cats.map(cat => {
+      const val = budget[cat.id] || '';
+      return `
+        <div class="budget-input-row">
+          <div class="cat-info">
+            <span>${cat.icon}</span>
+            <span style="color:${cat.color}">${cat.name}</span>
+          </div>
+          <input
+            type="number"
+            id="bgt-${cat.id}"
+            placeholder="R$ 0,00"
+            min="0"
+            step="10"
+            value="${val}"
+            oninput="updateBudgetTotal()"
+          />
+          <span class="cat-total" id="bgt-spent-${cat.id}"></span>
         </div>
-        <input
-          type="number"
-          id="bgt-${cat.id}"
-          placeholder="R$ 0,00"
-          min="0"
-          step="10"
-          value="${val}"
-          oninput="updateBudgetTotal()"
-        />
-        <span class="cat-total" id="bgt-spent-${cat.id}"></span>
+      `;
+    }).join('');
+
+    inputList.innerHTML += `
+      <div class="budget-total-bar">
+        <span class="label">Total orçado:</span>
+        <span class="value" id="bgt-total-sum">R$ 0,00</span>
       </div>
     `;
-  }).join('');
 
-  // Adiciona barra de total
-  inputList.innerHTML += `
-    <div class="budget-total-bar">
-      <span class="label">Total orçado:</span>
-      <span class="value" id="bgt-total-sum">R$ 0,00</span>
-    </div>
-  `;
+    updateBudgetTotal();
+  }
 
-  updateBudgetTotal();
-
-  // Monta as barras de uso
+  // ===== BARRAS DE USO =====
   const txs   = user.transactions || [];
   const now   = new Date();
   const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
   const monthlyExpenses = txs.filter(t => t.type === 'expense' && t.date.startsWith(month));
 
-  document.getElementById('budgetList').innerHTML = cats.map(cat => {
-    const spent = monthlyExpenses.filter(t => t.category === cat.id).reduce((a, t) => a + t.amount, 0);
-    const limit = budget[cat.id] || 0;
-    const pct   = limit > 0 ? Math.min(100, Math.round((spent / limit) * 100)) : 0;
-    const color = pct > 90 ? 'var(--expense)' : pct > 65 ? '#FFB547' : cat.color;
+  const budgetList = document.getElementById('budgetList');
+  if (budgetList) {
+    budgetList.innerHTML = cats.map(cat => {
+      const spent = monthlyExpenses.filter(t => t.category === cat.id).reduce((a, t) => a + t.amount, 0);
+      const limit = budget[cat.id] || 0;
+      const pct   = limit > 0 ? Math.min(100, Math.round((spent / limit) * 100)) : 0;
+      const over  = limit > 0 && spent > limit;
+      const color = over ? 'var(--expense)' : pct > 65 ? '#FFB547' : cat.color;
 
-    return `
-      <div class="budget-item">
-        <div class="bi-header">
-          <div class="bi-label">${cat.icon} <span style="color:${cat.color}">${cat.name}</span></div>
-          <div class="bi-amounts">
-            ${fmt(spent)}
-            <span style="color:var(--text-subtle)">/ ${limit > 0 ? fmt(limit) : 'sem limite'}</span>
-            ${limit > 0 ? `<span style="color:${color};margin-left:6px;font-size:.75rem">${pct}%</span>` : ''}
+      return `
+        <div class="budget-item" style="${over ? 'border:1px solid rgba(255,87,87,0.3);background:rgba(255,87,87,0.04);border-radius:10px;padding:12px' : ''}">
+          <div class="bi-header">
+            <div class="bi-label">${cat.icon} <span style="color:${cat.color}">${cat.name}</span></div>
+            <div class="bi-amounts">
+              <span style="color:${over ? 'var(--expense)' : 'var(--text)'}">${fmt(spent)}</span>
+              <span style="color:var(--text-subtle)">/ ${limit > 0 ? fmt(limit) : 'sem limite'}</span>
+              ${limit > 0 ? `<span style="color:${color};margin-left:6px;font-size:.75rem;font-weight:700">${pct}%</span>` : ''}
+            </div>
           </div>
+          <div class="bi-bar">
+            <div class="bi-fill" style="width:${pct}%;background:${color}"></div>
+          </div>
+          ${over ? `
+            <div style="display:flex;align-items:center;gap:6px;margin-top:8px;padding:7px 10px;background:rgba(255,87,87,0.1);border-radius:7px;border:1px solid rgba(255,87,87,0.25)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FF5757" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              <span style="font-size:.78rem;color:var(--expense);font-weight:500">
+                Limite ultrapassado em ${fmt(spent - limit)}
+              </span>
+            </div>
+          ` : pct >= 80 ? `
+            <div style="display:flex;align-items:center;gap:6px;margin-top:8px;padding:7px 10px;background:rgba(255,183,71,0.1);border-radius:7px;border:1px solid rgba(255,183,71,0.25)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFB547" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              <span style="font-size:.78rem;color:#FFB547;font-weight:500">
+                Atenção: ${fmt(limit - spent)} restantes (${100 - pct}% do limite)
+              </span>
+            </div>
+          ` : ''}
         </div>
-        <div class="bi-bar">
-          <div class="bi-fill" style="width:${pct}%;background:${color}"></div>
-        </div>
-      </div>
-    `;
-  }).join('');
+      `;
+    }).join('');
+  }
 }
 
 function updateBudgetTotal() {
